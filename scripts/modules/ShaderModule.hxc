@@ -1,0 +1,160 @@
+import funkin.play.PlayState;
+import funkin.play.components.HealthIcon;
+import flixel.math.FlxMath;
+import openfl.filters.ShaderFilter;
+import funkin.Assets;
+import funkin.Paths;
+import funkin.modding.module.Module;
+import flixel.addons.display.FlxRuntimeShader;
+import flixel.FlxG;
+import flixel.util.FlxTimer;
+
+class ShaderModule extends Module
+{
+    var zoomShad:FlxRuntimeShader = null;
+    var pibbyFNF:FlxRuntimeShader = null;
+    var glitchNote:FlxRuntimeShader = null;
+
+    var shadIntensity:Float = 0;
+    var glitchIntensity:Float = 0;
+
+    var initialized:Bool = false;
+    var singMult:Float = 1;
+    var time:Float = 0;
+
+    public function new()
+    {
+        super('ShaderModule', 1);
+    }
+
+    function loadSafeShader(name:String):FlxRuntimeShader
+    {
+        try
+        {
+            var code:String = Assets.getText(Paths.frag(name));
+            if (code != null && code.indexOf('void main()') != -1)
+            {
+                return new FlxRuntimeShader(code);
+            }
+            trace('[ShaderModule] Gecersiz veya bulunamayan shader: ' + name);
+        }
+        catch (e:Dynamic)
+        {
+            trace('[ShaderModule] Shader derleme hatasi (' + name + '): ' + e);
+        }
+        return null;
+    }
+
+    public function autismo()
+    {
+        if (glitchNote != null && PlayState.instance != null && PlayState.instance.currentStage != null && PlayState.instance.currentStage.getDad() != null)
+        {
+            PlayState.instance.currentStage.getDad().shader = glitchNote;
+        }
+    }
+
+    public function createShaders()
+    {
+        if (PlayState.instance == null) return;
+
+        singMult = 1;
+        shadIntensity = 0;
+        glitchIntensity = 0;
+
+        zoomShad = loadSafeShader('aberrationCam');
+        pibbyFNF = loadSafeShader('Pibbified');
+        glitchNote = loadSafeShader('distort');
+
+        var activeFilters = [];
+
+        if (zoomShad != null)
+        {
+            zoomShad.setFloat('aberration', 0);
+            activeFilters.push(new ShaderFilter(zoomShad));
+        }
+
+        if (pibbyFNF != null)
+        {
+            pibbyFNF.setFloat('iMouseX', 500);
+            pibbyFNF.setInt('NUM_SAMPLES', 3);
+            pibbyFNF.setFloat('glitchMultiply', 0);
+            activeFilters.push(new ShaderFilter(pibbyFNF));
+        }
+
+        if (activeFilters.length > 0)
+        {
+            FlxG.camera.filters = activeFilters;
+        }
+
+        if (glitchNote != null && PlayState.instance.currentStage != null && PlayState.instance.currentStage.getDad() != null)
+        {
+            glitchNote.setFloat('binaryIntensity', 0);
+            glitchNote.setFloat('negativity', 0);
+            PlayState.instance.currentStage.getDad().shader = glitchNote;
+        }
+
+        initialized = true;
+    }
+
+    override function onBeatHit(e:Dynamic)
+    {
+        if (PlayState.instance == null || !initialized) return;
+        super.onBeatHit(e);
+
+        if (!PlayState.instance.startingSong && e.beat % PlayState.instance.cameraZoomRate == 0)
+            shadIntensity = 0.18;
+    }
+
+    override function onNoteHit(event:Dynamic)
+    {
+        if (PlayState.instance == null || !initialized) return;
+        super.onNoteHit(event);
+        if (event.note == null) return;
+
+        if (!event.note.noteData.getMustHitNote())
+        {
+            if (glitchNote != null)
+            {
+                glitchNote.setFloat('binaryIntensity', FlxG.random.float(3.0, 5.5));
+
+                if (FlxG.random.bool(10))
+                {
+                    glitchNote.setFloat('negativity', 1);
+                    new FlxTimer().start(0.1, function(_) {
+                        if (glitchNote != null) glitchNote.setFloat('negativity', 0);
+                    });
+                }
+                else
+                {
+                    glitchNote.setFloat('negativity', 0);
+                }
+            }
+
+            if (FlxG.random.bool(30))
+                glitchIntensity = FlxG.random.float(0.2, 0.65) * singMult;
+        }
+    }
+
+    override function onUpdate(e:Dynamic)
+    {
+        if (PlayState.instance == null || !initialized) return;
+        super.onUpdate(e);
+
+        time += e.elapsed;
+
+        if (PlayState.instance.isGamePaused) return;
+
+        if (zoomShad != null)
+        {
+            shadIntensity = FlxMath.lerp(shadIntensity, 0, FlxMath.bound(e.elapsed * 6, 0, 1));
+            zoomShad.setFloat('aberration', shadIntensity);
+        }
+
+        if (pibbyFNF != null)
+        {
+            glitchIntensity = FlxMath.lerp(glitchIntensity, 0, FlxMath.bound(e.elapsed * 7, 0, 1));
+            pibbyFNF.setFloat('glitchMultiply', glitchIntensity);
+            pibbyFNF.setFloat('uTime', time);
+        }
+    }
+}

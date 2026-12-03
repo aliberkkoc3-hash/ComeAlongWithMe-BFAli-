@@ -1,0 +1,40 @@
+{
+ "version": "2.2.4",
+ "songName": "Come Along With Me (BFAli)",
+ "artist": "Awe",
+ "charter": "BFAli",
+ "offsets": { },
+ "playData": {
+  "difficulties": [
+   "normal"
+  ],
+  "characters": {
+   "player": "newbf",
+   "girlfriend": "gf",
+   "opponent": "finncawm_start_new",
+   "opponentVocals": [
+    "finncawm_start_new"
+   ],
+   "playerVocals": [
+    "newbf"
+   ]
+  },
+  "stage": "comealong",
+  "noteStyle": "funkin",
+  "ratings": {
+   "normal": 10
+  },
+  "album": "volume1",
+  "stickerPack": "default",
+  "previewEnd": 0
+ },
+ "generatedBy": "Friday Night Funkin' - v0.8.6",
+ "timeChanges": [
+  {
+   "t": 0,
+   "b": 0,
+   "bpm": 180,
+   "bt": [4, 4, 4, 4]
+  }
+ ]
+}

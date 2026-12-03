@@ -1,0 +1,224 @@
+{
+	"renderType": "sparrow",
+	"version": "1.0.1",
+	"offsets": [
+		0,
+		350
+	],
+	"danceEvery": 2,
+	"scale": 1,
+	"name": "",
+	"cameraOffsets": [
+		-100,
+		250
+	],
+	"flipX": true,
+	"isPixel": false,
+	"singTime": 4,
+	"startingAnimation": "idle",
+	"healthIcon": {
+		"id": "bf",
+		"isPixel": false
+	},
+	"assetPath": "characters/cartoon_bf_Gun",
+	"animations": [
+		{
+			"frameIndices": [],
+			"prefix": "BF idle dance",
+			"offsets": [
+				-5,
+				0
+			],
+			"frameRate": 24,
+			"name": "idle",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "MissL",
+			"offsets": [
+				-63,
+				-11
+			],
+			"frameRate": 24,
+			"name": "singLEFTmiss",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "MissD",
+			"offsets": [
+				-30,
+				-50
+			],
+			"frameRate": 24,
+			"name": "singDOWNmiss",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "MissU",
+			"offsets": [
+				-29,
+				77
+			],
+			"frameRate": 24,
+			"name": "singUPmiss",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "MissR",
+			"offsets": [
+				-45,
+				-4
+			],
+			"frameRate": 24,
+			"name": "singRIGHTmiss",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "down0",
+			"offsets": [
+				-95,
+				-39
+			],
+			"frameRate": 24,
+			"name": "singDOWN",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "right0",
+			"offsets": [
+				-12,
+				2
+			],
+			"frameRate": 24,
+			"name": "singRIGHT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "up0",
+			"offsets": [
+				113,
+				53
+			],
+			"frameRate": 24,
+			"name": "singUP",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "left0",
+			"offsets": [
+				-85,
+				-9
+			],
+			"frameRate": 24,
+			"name": "singLEFT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "BF reload",
+			"offsets": [
+				-40,
+				14
+			],
+			"frameRate": 24,
+			"name": "reload",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Bf Shoot R",
+			"offsets": [
+				76,
+				106
+			],
+			"frameRate": 24,
+			"name": "shootRIGHT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Bf Shoot L",
+			"offsets": [
+				210,
+				110
+			],
+			"frameRate": 24,
+			"name": "shootLEFT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Bf Shoot U",
+			"offsets": [
+				73,
+				85
+			],
+			"frameRate": 24,
+			"name": "shootUP",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Bf Shoot D",
+			"offsets": [
+				101,
+				-12
+			],
+			"frameRate": 24,
+			"name": "shootDOWN",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "dodge right",
+			"offsets": [
+				-20,
+				-3
+			],
+			"frameRate": 24,
+			"name": "dodgeRIGHT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "up dodge",
+			"offsets": [
+				0,
+				70
+			],
+			"frameRate": 24,
+			"name": "dodgeUP",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "down dodge",
+			"offsets": [
+				80,
+				-17
+			],
+			"frameRate": 24,
+			"name": "dodgeDOWN",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "left dodge",
+			"offsets": [
+				90,
+				0
+			],
+			"frameRate": 24,
+			"name": "dodgeLEFT",
+			"looped": false
+		}
+	]
+}

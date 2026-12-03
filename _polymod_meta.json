@@ -1,0 +1,19 @@
+{
+    "title": "Come Along With Me (BFAli Remake)",
+    "id": "bfali_come_along_remake",
+    "description": "V-Slice 0.8.6 için BFAli tarafından hazırlanan Come Along With Me yeniden yapımı! Özel Glitch Notaları, optimize edilmiş gölgelendiriciler (shader'lar) ve geliştirilmiş görsel efektler içerir.",
+    "author": "BFAli",
+    "contributors": [
+        {
+            "name": "BFAli",
+            "role": "Yeniden Yapım, Özel Hata Notları, Gölgelendirici Optimizasyonu ve Grafik Düzenlemeleri"
+        },
+        {
+            "name": "danypr008",
+            "role": "Orijinal V-Slice Port ve Aşama Betikleri"
+        }
+    ],
+    "api_version": "0.8.6",
+    "mod_version": "2.0.0",
+    "license": "Apache-2.0"
+}

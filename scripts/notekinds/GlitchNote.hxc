@@ -1,0 +1,271 @@
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.tweens.FlxTween;
+import flixel.tweens.FlxEase;
+import flixel.util.FlxTimer;
+import funkin.play.PlayState;
+import funkin.audio.FunkinSound;
+import funkin.modding.events.ScriptEvent.NoteScriptEvent;
+import funkin.modding.events.ScriptEvent.HitNoteScriptEvent;
+import funkin.modding.events.ScriptEvent.HoldNoteScriptEvent;
+import funkin.play.notes.notekind.ScriptedNoteKind;
+
+class GlitchNote extends ScriptedNoteKind
+{
+    var isGlitching:Bool = false;
+    var glitchTimer:FlxTimer = null;
+    var glitchLoopTimer:FlxTimer = null;
+
+    var tearBar1:FlxSprite = null;
+    var tearBar2:FlxSprite = null;
+
+    public function new()
+    {
+        super("glitchNote", "Glitch Note", "glitch-note");
+        this.scoreable = false;
+    }
+
+    override function onNoteIncoming(event:NoteScriptEvent):Void
+    {
+        if (event != null && event.note != null)
+        {
+            event.note.lowPriority = true;
+        }
+        super.onNoteIncoming(event);
+    }
+
+    override function onNoteHit(event:HitNoteScriptEvent):Void
+    {
+        if (event == null || event.note == null)
+        {
+            super.onNoteHit(event);
+            return;
+        }
+
+        var state = PlayState.instance;
+        if (state == null)
+        {
+            super.onNoteHit(event);
+            return;
+        }
+
+        var strumIndex = event.note.noteData.getStrumlineIndex();
+
+        if (strumIndex == 0 || strumIndex == 1)
+        {
+            if (strumIndex == 0)
+            {
+                event.healthChange = -0.4;
+            }
+            else if (state.health > 0.2)
+            {
+                state.health -= 0.035;
+            }
+
+            FlxG.camera.shake(0.032, 0.22);
+            if (state.camGame != null) state.camGame.zoom += 0.035;
+            if (state.camHUD != null) state.camHUD.zoom += 0.018;
+
+            var flashCol = FlxG.random.bool() ? 0x55FF00FF : 0x4400FFFF;
+            if (state.camHUD != null) state.camHUD.flash(flashCol, 0.2, null, true);
+
+            var snd = FunkinSound.playOnce(Paths.sound("glitch-sound"), 1.25);
+            if (snd != null)
+            {
+                snd.pitch = FlxG.random.float(0.85, 1.18);
+            }
+
+            applyCharacterGlitch(state, true);
+            animateGlitchStrums(state);
+            triggerScreenGlitch(state);
+        }
+
+        super.onNoteHit(event);
+    }
+
+    override function onNoteHold(event:HoldNoteScriptEvent):Void
+    {
+        if (event != null && event.holdNote != null)
+        {
+            var state = PlayState.instance;
+            if (state != null)
+            {
+                FlxG.camera.shake(0.018, 0.06);
+                if (!isGlitching)
+                {
+                    triggerScreenGlitch(state);
+                }
+            }
+        }
+        super.onNoteHold(event);
+    }
+
+    function animateGlitchStrums(state:PlayState):Void
+    {
+        var strumlines = [state.playerStrumline, state.opponentStrumline];
+
+        for (sl in strumlines)
+        {
+            if (sl != null && sl.strumlineNotes != null && sl.strumlineNotes.members != null)
+            {
+                var members = sl.strumlineNotes.members;
+                for (i in 0...members.length)
+                {
+                    var strum = members[i];
+                    if (strum != null && strum.exists && strum.alive)
+                    {
+                        FlxTween.cancelTweensOf(strum);
+
+                        var delay:Float = i * 0.04;
+                        var dir:Float = (i % 2 == 0) ? 1.0 : -1.0;
+
+                        strum.color = (i % 2 == 0) ? 0xFFFF00FF : 0xFF00FFFF;
+                        strum.angle = 180 * dir;
+
+                        // onComplete icinde sahne ve nesne canli mi kontrolu (Anonymous hatasini %100 onler):
+                        FlxTween.tween(strum, {angle: 0}, 0.25, {
+                            ease: FlxEase.backOut,
+                            startDelay: delay,
+                            onComplete: function(twn:FlxTween) {
+                                if (PlayState.instance != null && strum != null && strum.exists && strum.alive)
+                                {
+                                    strum.angle = 0;
+                                    strum.color = 0xFFFFFFFF;
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    function ensureTearBars(state:PlayState):Void
+    {
+        // Eger onceki sarkidan kalma yok edilmis sprite varsa sifirla:
+        if (tearBar1 != null && (!tearBar1.exists || !tearBar1.alive)) tearBar1 = null;
+        if (tearBar2 != null && (!tearBar2.exists || !tearBar2.alive)) tearBar2 = null;
+
+        if (tearBar1 == null && state.camHUD != null)
+        {
+            tearBar1 = new FlxSprite(0, 0);
+            tearBar1.makeGraphic(FlxG.width, 18, 0xAAFF00FF);
+            tearBar1.cameras = [state.camHUD];
+            tearBar1.visible = false;
+            state.add(tearBar1);
+        }
+        if (tearBar2 == null && state.camHUD != null)
+        {
+            tearBar2 = new FlxSprite(0, 0);
+            tearBar2.makeGraphic(FlxG.width, 12, 0xAA00FFFF);
+            tearBar2.cameras = [state.camHUD];
+            tearBar2.visible = false;
+            state.add(tearBar2);
+        }
+    }
+
+    function applyCharacterGlitch(state:PlayState, active:Bool):Void
+    {
+        if (state == null || state.currentStage == null) return;
+
+        var dad = state.currentStage.getDad();
+        var boyfriend = state.currentStage.getBoyfriend();
+        var girlfriend = state.currentStage.getGirlfriend();
+
+        if (active)
+        {
+            if (dad != null && dad.exists && dad.colorTransform != null)
+            {
+                dad.colorTransform.redOffset = FlxG.random.bool() ? 90 : -40;
+                dad.colorTransform.greenOffset = -30;
+                dad.colorTransform.blueOffset = 110;
+            }
+
+            if (FlxG.random.bool(35))
+            {
+                if (boyfriend != null && boyfriend.exists && boyfriend.hasAnimation("scared"))
+                    boyfriend.playAnimation("scared", true);
+                if (girlfriend != null && girlfriend.exists && girlfriend.hasAnimation("scared"))
+                    girlfriend.playAnimation("scared", true);
+            }
+        }
+        else
+        {
+            if (dad != null && dad.exists && dad.colorTransform != null)
+            {
+                dad.colorTransform.redOffset = 0;
+                dad.colorTransform.greenOffset = 0;
+                dad.colorTransform.blueOffset = 0;
+            }
+        }
+    }
+
+    function triggerScreenGlitch(state:PlayState):Void
+    {
+        isGlitching = true;
+        ensureTearBars(state);
+
+        if (glitchTimer != null) glitchTimer.cancel();
+        if (glitchLoopTimer != null) glitchLoopTimer.cancel();
+
+        glitchLoopTimer = new FlxTimer().start(0.06, function(tmr:FlxTimer) {
+            var curState = PlayState.instance;
+            if (curState == null || !isGlitching)
+            {
+                if (tmr != null) tmr.cancel();
+                return;
+            }
+
+            if (curState.camHUD != null) curState.camHUD.angle = FlxG.random.float(-4.0, 4.0);
+            if (curState.camGame != null) curState.camGame.angle = FlxG.random.float(-2.8, 2.8);
+
+            if (tearBar1 != null && tearBar1.exists && tearBar1.alive)
+            {
+                tearBar1.visible = FlxG.random.bool(65);
+                tearBar1.y = FlxG.random.float(40, FlxG.height - 60);
+                tearBar1.scale.y = FlxG.random.float(0.4, 1.8);
+            }
+            if (tearBar2 != null && tearBar2.exists && tearBar2.alive)
+            {
+                tearBar2.visible = FlxG.random.bool(55);
+                tearBar2.y = FlxG.random.float(40, FlxG.height - 60);
+                tearBar2.scale.y = FlxG.random.float(0.3, 1.5);
+            }
+        }, 0);
+
+        glitchTimer = new FlxTimer().start(1.2, function(tmr:FlxTimer) {
+            isGlitching = false;
+            if (glitchLoopTimer != null)
+            {
+                glitchLoopTimer.cancel();
+                glitchLoopTimer = null;
+            }
+
+            if (tearBar1 != null && tearBar1.exists) tearBar1.visible = false;
+            if (tearBar2 != null && tearBar2.exists) tearBar2.visible = false;
+
+            var curState = PlayState.instance;
+            if (curState != null)
+            {
+                applyCharacterGlitch(curState, false);
+                if (curState.camHUD != null) FlxTween.tween(curState.camHUD, {angle: 0}, 0.16, {ease: FlxEase.cubeOut});
+                if (curState.camGame != null) FlxTween.tween(curState.camGame, {angle: 0}, 0.16, {ease: FlxEase.cubeOut});
+            }
+        });
+    }
+
+    override function onNoteMiss(event:NoteScriptEvent):Void
+    {
+        if (event != null)
+        {
+            event.healthChange = 0;
+            event.playSound = false;
+            if (event.note != null)
+            {
+                event.note.visible = false;
+                event.note.kill();
+            }
+            event.cancel();
+        }
+    }
+}

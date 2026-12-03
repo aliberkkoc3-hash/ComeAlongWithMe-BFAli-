@@ -1,0 +1,176 @@
+import funkin.play.PlayState;
+import funkin.modding.module.Module;
+import flixel.FlxSprite;
+import flixel.FlxG;
+import flixel.tweens.misc.VarTween;
+import flixel.tweens.FlxTweenManager;
+import flixel.tweens.FlxTween;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import Reflect;
+import funkin.audio.FunkinSound;
+import flixel.tweens.FlxEase; // Añade esta línea
+import flixel.util.FlxTimer;
+
+import Std;
+import Math;
+
+class NoteTween extends Module {
+	public function new() {
+		super("By Tabi REVIVAL Update");
+	}
+	
+	override function onDestroy(ev){
+		super.onDestroy();
+		startedTweens.resize(0);
+		startValueX.resize(0);
+		startValueY.resize(0);
+	}
+
+	var startedTweens:Array<VarTween> = [];
+	var startValueX:Array<Float> = [];
+	var startValueY:Array<Float> = [];
+
+	  var tweenTime:Float = 0.4;
+    var defaultAngle:Float = 0.4;
+
+	var movXOption;
+	var movYOption;
+
+	var holdPressTime:Float = 0.0;
+
+	override function onUpdate(ev:UpdateScriptEvent){
+		super.onUpdate(ev);
+
+		if (PlayState.instance == null) return;
+		if (PlayState.instance.currentChart.songName != "Come Along With Me") return;
+
+		// This is just an approach, you may find possible bugs if more tweens edit the camera scroll :(
+		var index:Int = 0;
+
+		// Mimic camera movement while a camera tween occurs, in other words, while camera target is null
+		if (FlxG.camera.target == null){
+		
+			var lerpVal:Float = FlxMath.bound(ev.elapsed * 2.4, 0, 1); // Approach lerp
+
+			for (tween in FlxTween.globalManager._tweens){
+
+				if (startedTweens[index] != null && startedTweens[index].finished){
+					startedTweens[index] = null;
+					startValueX[index] = null;
+					startValueY[index] = null;
+				}		
+
+				var varTween:VarTween = tween;
+
+				if (varTween == null || varTween._object != FlxG.camera.scroll) // Check if the tween is not null and if the tween edits the camera scroll (bugfix)
+					continue;
+				
+				if (startedTweens[index] == null){
+
+					startedTweens[index] = varTween;
+
+					if (startedTweens[index]._propertyInfos == null)
+						continue;
+
+					for (property in startedTweens[index]._propertyInfos)
+					{
+						switch(property.field){
+							case "x":
+								startValueX[index] = property.startValue;
+								
+							case "y":
+								startValueY[index] = property.startValue; 
+						}
+					}
+				}
+
+
+				if (varTween._propertyInfos == null)
+					return;
+
+				for (property in varTween._propertyInfos)
+				{
+					if (property.field == null)
+						continue;
+					switch(property.field){
+						case "x":
+							if (startValueX[index] != null){
+								var rawDestiny = startValueX[index]+FlxG.camera.targetOffset.x;
+								property.startValue = FlxMath.lerp(property.startValue,rawDestiny,lerpVal); // Add the note camera offset to the tween startvalue
+
+
+								PlayState.instance.cameraFollowPoint.x = (property.startValue + property.range) + (FlxG.camera.width/2);
+							}
+			
+						case "y":
+							if (startValueY[index] != null){
+								var rawDestiny = startValueY[index]+FlxG.camera.targetOffset.y;
+								property.startValue = FlxMath.lerp(property.startValue,rawDestiny,lerpVal);
+
+								PlayState.instance.cameraFollowPoint.y = (property.startValue + property.range) + (FlxG.camera.height/2);
+							}
+					}
+				}
+
+				index++;
+			}	
+		}
+	}
+
+
+
+	 override function onNoteHit(event) {
+        super.onNoteHit(event);
+
+        if (PlayState.instance == null) return;
+      		if (PlayState.instance.currentChart.songName != "Come Along With Me") return;
+
+        if (PlayState.instance.playerStrumline == null) return;
+
+        // Cancelar tween anterior
+        FlxTween.cancelTweensOf(PlayState.instance.camGame);
+
+   
+        // Mantener el código original de targetOffset
+        FlxG.camera.targetOffset.set(0,0);
+        switch(event.note.direction) {
+            case 0:
+                FlxG.camera.targetOffset.x = -15;
+				
+            case 1:
+                FlxG.camera.targetOffset.y = 15;
+				
+            case 2:
+                FlxG.camera.targetOffset.y = -15;
+				  
+            case 3:
+                FlxG.camera.targetOffset.x = 15;
+				
+        }
+    }
+
+
+	override function onSongEvent(ev){
+
+		if (PlayState.instance != null){
+				if (PlayState.instance.currentChart.songName != "Come Along With Me") return;
+
+
+			// Before executing the FocusCamera event we set the camera origin point to the last position (bugfix)
+			if (ev.eventData.eventKind == "FocusCamera"){
+				PlayState.instance.cameraFollowPoint.setPosition(FlxG.camera.scroll.x+FlxG.camera.width*0.5,FlxG.camera.scroll.y+FlxG.camera.height*0.5);
+			}
+		}
+
+		super.onSongEvent(ev);
+	}
+
+	function truncateFloat(number, precision)
+	{
+		var num = number;
+		num = num * Math.pow(10, precision);
+		num = Math.round(num) / Math.pow(10, precision);
+		return num;
+	}
+}

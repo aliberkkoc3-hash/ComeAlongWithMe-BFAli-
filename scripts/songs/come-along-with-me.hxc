@@ -1,0 +1,467 @@
+import funkin.play.song.Song;
+import funkin.play.PlayState;
+import funkin.save.Save;
+import funkin.modding.base.ScriptedFlxSpriteGroup;
+import flixel.FlxCamera;
+import flixel.FlxG;
+import flixel.FlxSprite;
+import funkin.Conductor;
+import flixel.math.FlxPoint;
+import funkin.graphics.adobeanimate.FlxAtlasSprite;
+import funkin.modding.base.ScriptedFlxAtlasSprite;
+import funkin.play.stage.Stage;
+import funkin.audio.FunkinSound;
+import funkin.graphics.FunkinSprite;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.FlxCamera;
+import funkin.play.PlayStatePlaylist;
+import flixel.util.FlxTimer;
+import funkin.util.MathUtil;
+import funkin.util.FileUtil;
+import funkin.play.cutscene.VideoCutscene;
+import funkin.modding.module.ModuleHandler;
+import funkin.play.cutscene.CutsceneType;
+import funkin.play.PlayState;
+import funkin.play.event.SongEvent;
+import funkin.play.character.CharacterDataParser;
+import funkin.play.character.CharacterType;
+import funkin.play.components.HealthIcon;
+import funkin.modding.PolymodHandler;
+import flixel.text.FlxText;
+import flixel.text.FlxTextBorderStyle;
+import funkin.Paths;
+import openfl.utils.Assets;
+import funkin.modding.events.ScriptEvent;
+import funkin.modding.events.ScriptEventDispatcher;
+
+class ComeAlong extends Song {
+
+	//accesos rapidos
+	var game;
+	var dad;
+	var bf;
+	var gf;
+
+
+	var danyok08:FlxSprite;
+
+	public function new() {
+		super('come-along-with-me');
+	}
+
+	function onCreate() {
+		super.onCreate();
+
+
+		game = PlayState.instance;
+		dad = game.currentStage.getDad();
+		bf = game.currentStage.getBoyfriend();
+		gf = game.currentStage.getGirlfriend();
+		gf.alpha = 0;
+		bf.alpha = 0;
+		bf.color = 0x859791FF;
+
+	    game.comboPopUps.offsets = [550, 350];
+		game.camHUD.alpha = 0;
+		game.healthBar.alpha = 0;
+		game.healthBarBG.alpha = 0;
+	    game.iconP1.alpha = 0;	
+		game.iconP2.alpha = 0;
+		gf.alpha = 0;
+		game.scoreText.alpha = 0;
+	    game.opponentStrumline.x += 10000;
+     
+
+		bg = new FunkinSprite(-800, -800).loadGraphic(Paths.image('stages/finn/back'));
+		bg.updateHitbox();
+		bg.alpha = 0.001; 
+        bg.scale.set(1.8,1.8);
+	    bg.zIndex = -1;
+		game.add(bg);
+
+		treehouse = new FunkinSprite(-800, -800).loadGraphic(Paths.image('stages/finn/tree'));
+		treehouse.updateHitbox();
+		treehouse.alpha = 0.001; 
+        treehouse.scale.set(1.8,1.8);
+	    treehouse.zIndex = -1;
+		game.add(treehouse);
+
+		thunder = new FlxSprite();
+		thunder.frames = Paths.getSparrowAtlas('stages/finn/Lightning');
+		thunder.animation.addByPrefix('thunder', 'LIGHTNING', 24, true);
+		thunder.updateHitbox();
+		thunder.scale.set(1.2,1.2);
+		thunder.scrollFactor.set(1, 1);
+		thunder.x = -550;
+		thunder.y = -800;
+		thunder.antialiasing = true;
+		thunder.alpha = 0.001;
+		thunder.animation.play('thunder');
+		thunder.zIndex = -1;
+		game.add(thunder);
+
+
+		backGlitch = new FunkinSprite(-860, -100).loadGraphic(Paths.image('stages/finn/reveal/BackGlitch'));
+		backGlitch.updateHitbox();
+		backGlitch.alpha = 1; 
+        backGlitch.scale.set(0.7,0.7);
+	    backGlitch.zIndex = -30;
+		game.add(backGlitch);
+
+		hillShit = new FunkinSprite(-810, -150).loadGraphic(Paths.image('stages/finn/reveal/HillStuff'));
+		hillShit.updateHitbox();
+		hillShit.alpha = 1; 
+        hillShit.scale.set(0.7,0.7);
+		hillShit.scrollFactor.set(0.65, 0.65);
+	    hillShit.zIndex = -30;
+		game.add(hillShit);
+
+		particles = new FunkinSprite(-860, -100).loadGraphic(Paths.image('stages/finn/reveal/Particles'));
+		particles.updateHitbox();
+		particles.alpha = 1; 
+        particles.scale.set(0.5,0.5);
+	    particles.zIndex = -30;
+		game.add(particles);
+
+		dangling = new FunkinSprite(-860, -100).loadGraphic(Paths.image('stages/finn/reveal/Dangling'));
+		dangling.updateHitbox();
+		dangling.alpha = 1; 
+        dangling.scale.set(0.7,0.7);
+	    dangling.scrollFactor.set(0.85, 0.85);
+	    dangling.zIndex = -30;
+		game.add(dangling);
+
+		corruption = new FunkinSprite(-880, -60).loadGraphic(Paths.image('stages/finn/reveal/Corruption'));
+		corruption.updateHitbox();
+		corruption.alpha = 1; 
+        corruption.scale.set(0.7,0.7);
+	    corruption.zIndex = -30;
+		game.add(corruption);
+
+		outside = new FunkinSprite(-820, -400).loadGraphic(Paths.image('stages/finn/intro/IMG_8337'));
+        outside.updateHitbox();
+        outside.scale.set(0.8, 0.8);
+        outside.zIndex = -10;
+        game.add(outside);
+
+        outside2 = new FunkinSprite(-800, -400).loadGraphic(Paths.image('stages/finn/intro/IMG_8337'));
+        outside2.updateHitbox();
+        outside2.scale.set(0.75, 0.75);
+        outside2.zIndex = -10;
+		game.add(outside2);
+
+        idkWhatAreThatThings = new FunkinSprite(-800, -400).loadGraphic(Paths.image('stages/finn/intro/Ilustracion_sin_titulo-2'));
+        idkWhatAreThatThings.updateHitbox();
+        idkWhatAreThatThings.scale.set(0.7, 0.7);
+        idkWhatAreThatThings.zIndex = -10;
+		game.add(idkWhatAreThatThings);
+
+        coolGradient = new FunkinSprite(-800, -400).loadGraphic(Paths.image('stages/finn/intro/Ilustracion_sin_titulo-3'));
+        coolGradient.updateHitbox();
+		coolGradient.scale.set(0.8, 0.8);
+        coolGradient.zIndex = -10;
+		game.add(coolGradient);
+
+		//hud things
+
+		cameraShit = new FunkinSprite(-870, -60).loadGraphic(Paths.image('stages/finn/CameraShtuff'));
+		cameraShit.updateHitbox();
+		cameraShit.screenCenter();
+		cameraShit.alpha = 0.3; 
+		cameraShit.scale.set(1,1);
+		cameraShit.color = 0xFF000000;
+		cameraShit.antialiasing = true;
+		cameraShit.cameras = [game.camCutscene];
+       // cameraShit.scale.set(0.7,0.7);
+	   // cameraShit.zIndex = -30;
+		game.add(cameraShit);
+
+		cameraVignette = new FunkinSprite(-870, -60).loadGraphic(Paths.image('stages/finn/vignette'));
+		cameraVignette.updateHitbox();
+		cameraVignette.screenCenter();
+		cameraVignette.alpha = 0.001; 
+		cameraVignette.scale.set(1.5,1);
+		cameraVignette.color = 0xFF000000;
+		cameraVignette.antialiasing = true;
+		cameraVignette.cameras = [game.camCutscene];
+       // cameraVignette.scale.set(0.7,0.7);
+	   // cameraVignette.zIndex = -30;
+		game.add(cameraVignette);
+
+
+
+	    danyok07 = new FunkinSprite(0, 0);
+		danyok07.makeSolidColor(4000, 2500, 0xFF000000);
+		danyok07.cameras = [game.camGame]; //ay ay ay ay
+		danyok07.zIndex = -1;
+		danyok07.screenCenter();
+		danyok07.alpha = 0.001;
+		game.add(danyok07);
+
+
+		//ya se que son un buen pero me da hueva hacer otra cosa srry
+		  danyok06 = new FunkinSprite(0, 0);
+		danyok06.makeSolidColor(4000, 2500, 0xFF000000);
+		danyok06.cameras = [game.camGame]; //ay ay ay ay
+		danyok06.zIndex = 1000;
+		danyok06.screenCenter();
+		danyok06.alpha = 0.001;
+		game.add(danyok06);
+
+
+	
+
+		danyok08 = new FunkinSprite(0, 0);
+		danyok08.makeSolidColor(2000, 2500, 0xFF000000);
+		danyok08.cameras = [game.camCutscene]; //ay ay ay ay
+		danyok08.zIndex = -10;
+		danyok08.alpha = 1;
+		game.add(danyok08);
+
+
+
+	}
+
+	function onSongRetry() {
+    super.onSongRetry();
+    // Reiniciar alphas y color
+    PlayState.instance.currentStage.getGirlfriend().alpha = 0;
+    PlayState.instance.currentStage.getBoyfriend().alpha = 0;
+    PlayState.instance.currentStage.getBoyfriend().color = 0x859791FF;
+    if (game != null) {
+        game.camHUD.alpha = 0;
+        game.healthBar.alpha = 0;
+        game.healthBarBG.alpha = 0;
+        game.iconP1.alpha = 0;
+        game.iconP2.alpha = 0;
+        game.scoreText.alpha = 0;
+        game.opponentStrumline.x += 10000;
+    }
+    // Reiniciar sprites de fondo y overlays si existen
+    if (bg != null) bg.alpha = 0.001;
+    if (treehouse != null) treehouse.alpha = 0.001;
+    if (thunder != null) thunder.alpha = 0.001;
+    if (backGlitch != null) backGlitch.alpha = 1;
+    if (hillShit != null) hillShit.alpha = 1;
+    if (particles != null) particles.alpha = 1;
+    if (dangling != null) dangling.alpha = 1;
+    if (corruption != null) corruption.alpha = 1;
+    if (outside != null) outside.alpha = 1;
+    if (outside2 != null) outside2.alpha = 1;
+    if (idkWhatAreThatThings != null) idkWhatAreThatThings.alpha = 1;
+    if (coolGradient != null) coolGradient.alpha = 1;
+    if (cameraShit != null) cameraShit.alpha = 1;
+    if (cameraVignette != null) cameraVignette.alpha = 0.001;
+    if (danyok07 != null) danyok07.alpha = 0.001;
+    if (danyok06 != null) danyok06.alpha = 0.001;
+    if (danyok08 != null) danyok08.alpha = 1;
+    // Reasignar referencias rápidas por si el stage se reinicia
+    if (game != null) {
+        dad = game.currentStage.getDad();
+        bf = game.currentStage.getBoyfriend();
+        gf = game.currentStage.getGirlfriend();
+    }
+    // Re-aplicar shader si es necesario
+    ModuleHandler.getModule('ShaderModule').scriptCall('createShaders');
+}
+	 function onSongStart(e:Dynamic)
+    {
+        super.onSongStart(e);
+
+        trace('meower');
+
+        ModuleHandler.getModule('ShaderModule').scriptCall('createShaders');
+
+    }
+
+	public override function onUpdate(event) {
+		super.onUpdate(event);
+
+		// Şarkının sonuna gelindiğinde (Beat 604 ve sonrası) ekranı kesin karart:
+		if (Conductor.instance != null && Conductor.instance.currentBeat >= 604) {
+			if (danyok08 != null) {
+				danyok08.cameras = [game.camHUD];
+				danyok08.zIndex = 99999;
+				danyok08.alpha = 1;
+			}
+			if (game != null && game.camHUD != null) {
+				game.camHUD.bgColor = 0xFF000000;
+			}
+		}
+	}
+
+
+	public override function onCountdownStart(event) {
+		super.onCountdownStart(event);
+
+	//	event.cancel();
+	//	game = PlayState.instance;
+	//	game.startSong();
+	}
+
+
+
+
+
+	function onBeatHit(event) {
+		super.onBeatHit(event);
+		curBeat = event.beat;
+
+	
+
+		switch (event.beat) {
+
+
+			case 5: //tween de alpha para danyok08 a 0
+				FlxTween.tween(game.camHUD, {alpha:1}, 5, {ease: FlxEase.cubeOut});
+				//FlxG.camera.flash(0xFFFFFFFF, 1, false);		
+			FlxTween.tween(danyok08, {alpha:0}, 8);
+			
+
+
+			case 152:
+					FlxTween.tween(danyok07, {alpha:1}, 1.5, {ease: FlxEase.cubeOut});
+
+			case 154:
+				coolGradient.alpha = 0.001;
+				idkWhatAreThatThings.alpha = 0.001;
+				outside.alpha = 0.001;
+				outside2.alpha = 0.001;		
+        	
+
+			
+			case 157:
+				FlxG.camera.flash(0xFFFFFFFF, 0.5, false);	
+				
+			case 160:
+			
+					cameraVignette.alpha = 1; 
+				FlxTween.tween(danyok07, {alpha:0.001}, 1, {ease: FlxEase.cubeOut});
+
+			case 211:
+				FlxTween.tween(danyok06, {alpha:1.001}, 2, {ease: FlxEase.cubeOut});
+
+
+
+			case 224:	
+				PlayState.instance.currentStage.getBoyfriend().alpha = 1.001;
+				bg.alpha = 1.001; 
+treehouse.alpha = 1.001; 
+thunder.alpha = 1.001;
+					backGlitch.alpha = 0.001; 
+                hillShit.alpha = 0.001; 
+                particles.alpha = 0.001; 
+                dangling.alpha = 0.001; 
+                corruption.alpha = 0.001; 
+             FlxTween.tween(danyok06, {alpha:0}, 1, {ease: FlxEase.cubeOut});
+			 FlxG.camera.flash(0xFF000000, 0.5, false);	
+
+			 case 225:
+				 ModuleHandler.getModule('ShaderModule').scriptCall('autismo');
+			case 240:
+			FlxG.camera.flash(0xFFFFFFFF, 1, false);	
+				 
+			case 258:
+				game.camHUD.alpha = 0;
+
+			case 260:
+				game.camHUD.alpha = 1;	
+			FlxG.camera.flash(0xFFFFFFFF, 1, false);	
+			
+			case 320:
+				FlxG.camera.flash(0xFFFFFFFF, 1, false);
+
+				case 380:
+             FlxTween.tween(danyok06, {alpha:1}, 1.5, {ease: FlxEase.cubeOut});
+			 
+
+
+					
+
+			case 384: // de vyelta a la fase 1
+			PlayState.instance.currentStage.getBoyfriend().alpha = 0.001;
+			bg.alpha = 0.001; 
+treehouse.alpha = 0.001; 
+thunder.alpha = 0.001;
+           FlxG.camera.flash(0xFFFFFFFF, 1, false);	
+		 	coolGradient.alpha = 1.001;
+				idkWhatAreThatThings.alpha = 1.001;
+				outside.alpha = 1.001;
+				outside2.alpha = 1.001;		
+				backGlitch.alpha = 1.001; 
+                hillShit.alpha = 1.001; 
+                particles.alpha = 1.001; 
+                dangling.alpha = 1.001; 
+                corruption.alpha = 1.001; 
+
+				case 385:
+					 ModuleHandler.getModule('ShaderModule').scriptCall('autismo');
+
+				case 386:
+			    FlxTween.tween(danyok06, {alpha:0}, 4, {ease: FlxEase.cubeOut});
+
+
+			case 412:
+				FlxG.camera.flash(0xFFFFFFFF, 1, false);	
+				coolGradient.alpha = 0.001;
+				idkWhatAreThatThings.alpha = 0.001;
+				outside.alpha = 0.001;
+				outside2.alpha = 0.001;		
+
+			case 416:
+			PlayState.instance.currentStage.getBoyfriend().alpha = 1.001;
+
+					FlxG.camera.flash(0xFFFFFFFF, 1, false);	
+				bg.alpha = 1.001; 
+treehouse.alpha = 1.001; 
+thunder.alpha = 1.001;
+				backGlitch.alpha = 0.001; 
+                hillShit.alpha = 0.001; 
+                particles.alpha = 0.001; 
+                dangling.alpha = 0.001; 
+                corruption.alpha = 0.001; 
+
+				case 417:
+					 ModuleHandler.getModule('ShaderModule').scriptCall('autismo');
+
+			case 443: //danyok08 y fase negra
+				FlxTween.tween(danyok08, {alpha:1}, 1.5, {ease: FlxEase.cubeOut});
+
+			case 447:
+				//PlayState.instance.currentStage.getBoyfriend().y -= 200;
+			//	PlayState.instance.currentStage.getDad().y += 200;
+
+
+			case 448:
+				//	FlxTween.tween(PlayState.instance.currentStage.getBoyfriend(), {y: PlayState.instance.currentStage.getBoyfriend().y + 200}, 2, {ease: FlxEase.cubeOut});
+				//	FlxTween.tween(PlayState.instance.currentStage.getDad(), {y: PlayState.instance.currentStage.getDad().y - 200}, 2, {ease: FlxEase.cubeOut});
+				danyok07.alpha = 1;	
+				FlxTween.tween(danyok08, {alpha:0}, 3, {ease: FlxEase.cubeOut});
+					PlayState.instance.currentStage.getBoyfriend().angle = 180;
+
+			case 548:
+				FlxTween.tween(game.camHUD, {alpha:0}, 5, {ease: FlxEase.cubeOut});
+
+			case 608:	
+	            danyok08.alpha = 1;
+				game.camHUD.alpha = 0;
+	            FlxG.camera.fade(0xFF000000, 0.5, false);
+
+
+
+
+ 	
+	
+				
+		}
+	}
+
+	public override function onNoteHit(event) {
+		super.onNoteHit(event);
+
+		
+	}
+
+
+}

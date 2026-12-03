@@ -1,0 +1,81 @@
+{
+	"renderType": "sparrow",
+	"version": "1.0.1",
+	"offsets": [
+		-100,
+		40
+	],
+	"danceEvery": 2,
+	"scale": 1.3,
+	"name": "",
+	"cameraOffsets": [
+		-170,
+		0
+	],
+	"flipX": false,
+	"isPixel": false,
+	"singTime": 6.1,
+	"startingAnimation": "idle",
+	"healthIcon": {
+		"id": "finn",
+		"isPixel": false
+	},
+	"assetPath": "characters/Finn-sword",
+	"animations": [
+		{
+			"frameIndices": [],
+			"prefix": "Left",
+			"offsets": [
+				288,
+				11
+			],
+			"frameRate": 24,
+			"name": "singLEFT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Down",
+			"offsets": [
+				-62,
+				-206
+			],
+			"frameRate": 24,
+			"name": "singDOWN",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Up",
+			"offsets": [
+				30,
+				375
+			],
+			"frameRate": 24,
+			"name": "singUP",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Right",
+			"offsets": [
+				-84,
+				13
+			],
+			"frameRate": 24,
+			"name": "singRIGHT",
+			"looped": false
+		},
+		{
+			"frameIndices": [],
+			"prefix": "Idle",
+			"offsets": [
+				0,
+				0
+			],
+			"frameRate": 24,
+			"name": "idle",
+			"looped": true
+		}
+	]
+}

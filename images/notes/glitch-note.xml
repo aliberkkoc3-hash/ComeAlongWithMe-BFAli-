@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas imagePath="glitch-note.png">
+  <SubTexture name="GlitchNote-D.png" x="1" y="1" width="157" height="161"/>
+  <SubTexture name="GlitchNote-L.png" x="159" y="1" width="157" height="161"/>
+  <SubTexture name="GlitchNote-R.png" x="1" y="163" width="157" height="161"/>
+  <SubTexture name="GlitchNote-U.png" x="159" y="163" width="157" height="161"/>
+</TextureAtlas>

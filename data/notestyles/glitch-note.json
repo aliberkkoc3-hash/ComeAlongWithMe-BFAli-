@@ -1,0 +1,27 @@
+{
+  "version": "1.1.0",
+  "name": "Glitch Note",
+  "author": "Prism Crew",
+  "fallback": "funkin",
+  "assets": {
+    "note": {
+      "assetPath": "notes/glitch-note",
+      "scale": 0.7,
+      "isPixel": true,
+      "data": {
+        "left": {
+          "prefix": "GlitchNote-L"
+        },
+        "down": {
+          "prefix": "GlitchNote-D"
+        },
+        "up": {
+          "prefix": "GlitchNote-U"
+        },
+        "right": {
+          "prefix": "GlitchNote-R"
+        }
+      }
+    }
+  }
+}
